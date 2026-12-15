@@ -1,0 +1,26 @@
+name: Daily Contribution
+
+on:
+  schedule:
+    # ეშვება ყოველდღე (UTC დროით 12:00-ზე)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # გაძლევთ საშუალებას ხელითაც გაუშვათ ნებისმიერ დროს
+
+permissions:
+  contents: write
+
+jobs:
+  update-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update log file
+        run: |
+          date >> activity.log
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add activity.log
+          git diff --staged --quiet || git commit -m "Daily update: $(date +'%Y-%m-%d')"
+          git push
